@@ -13,6 +13,10 @@
       <div class="col-md-6">
         <div class="form-label">Select one method</div>
         <div class="form-check">
+          <input class="form-check-input" type="radio" name="city_tax_basis" id="city_tax_basis_none" value="" @checked($cityTaxBasis === '' || $cityTaxBasis === null)>
+          <label class="form-check-label" for="city_tax_basis_none">None</label>
+        </div>
+        <div class="form-check">
           <input class="form-check-input" type="radio" name="city_tax_basis" id="city_tax_basis_total_rns" value="total_rns" @checked($cityTaxBasis === 'total_rns')>
           <label class="form-check-label" for="city_tax_basis_total_rns">Is City Tax on Total RNs</label>
         </div>
