@@ -270,8 +270,10 @@ class BobController extends Controller
     {
         HotelAccess::ensure(null, $hotelId);
 
+        // Scope to the hotel already authorized above. Enquiry::accessibleBy()
+        // follows the header hotel only, which hides figures when a user opens
+        // another hotel they are assigned to.
         return Enquiry::query()
-            ->accessibleBy()
             ->groupBookings()
             ->where('hotel_id', $hotelId)
             ->whereNotNull('check_in')
