@@ -6,14 +6,19 @@ use App\Models\Enquiry;
 use App\Models\Hotel;
 use App\Support\EnquiryIndexFilters;
 use App\Support\QuerySort;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DepartureController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         abort_unless(auth()->user()?->can('bookings.view'), 403);
+
+        if ($redirect = EnquiryIndexFilters::redirectToRememberedList($request, 'stay-list.departures', 'departures.index')) {
+            return $redirect;
+        }
 
         [$dateFrom, $dateTo] = EnquiryIndexFilters::dateBounds($request, 'date_from', 'date_to', 'date_month');
 
@@ -59,6 +64,7 @@ class DepartureController extends Controller
         return view('stay-lists.show', [
             'enquiry' => $enquiry,
             'list' => 'departures',
+            'listQuery' => session('stay-list.departures', ''),
         ]);
     }
 

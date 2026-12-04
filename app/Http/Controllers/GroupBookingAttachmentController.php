@@ -17,13 +17,27 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GroupBookingAttachmentController extends Controller
 {
-    public function index(Enquiry $enquiry): View
+    public function index(Request $request, Enquiry $enquiry): View
     {
         $this->ensureBooking($enquiry);
 
         $enquiry->load('hotel');
 
         $attachments = $enquiry->attachments()
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $term = '%'.addcslashes(trim($request->string('q')->toString()), '%_\\').'%';
+                $query->where(function ($query) use ($term) {
+                    $query->where('title', 'like', $term)
+                        ->orWhere('feedback', 'like', $term)
+                        ->orWhere('original_name', 'like', $term);
+                });
+            })
+            ->when(self::filterDate($request->input('date_from')), function ($query) use ($request) {
+                $query->whereDate('attachment_date', '>=', $request->input('date_from'));
+            })
+            ->when(self::filterDate($request->input('date_to')), function ($query) use ($request) {
+                $query->whereDate('attachment_date', '<=', $request->input('date_to'));
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -168,6 +182,11 @@ class GroupBookingAttachmentController extends Controller
         return redirect()
             ->route('group-bookings.attachments.index', $enquiry)
             ->with('success', 'Attachment deleted.');
+    }
+
+    private static function filterDate(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;
     }
 
     private function ensureBooking(Enquiry $enquiry): void

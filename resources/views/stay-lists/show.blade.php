@@ -4,6 +4,8 @@
   $isArrival = $list === 'arrivals';
   $listLabel = $isArrival ? 'Arrivals' : 'Departures';
   $listRoute = $isArrival ? 'arrivals.index' : 'departures.index';
+  $listQuery = is_string($listQuery ?? null) ? $listQuery : '';
+  $listUrl = route($listRoute).($listQuery !== '' ? '?'.$listQuery : '');
 @endphp
 
 @section('title', $enquiry->group_name ?: ($enquiry->ref ?: $listLabel))
@@ -103,7 +105,7 @@
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-1">
           <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{{ route($listRoute) }}">{{ $listLabel }}</a></li>
+          <li class="breadcrumb-item"><a href="{{ $listUrl }}">{{ $listLabel }}</a></li>
           <li class="breadcrumb-item active">{{ $enquiry->group_name ?: ($enquiry->ref ?: $listLabel) }}</li>
         </ol>
       </nav>
@@ -113,7 +115,7 @@
         <x-badge-status :status="$enquiry->status" />
       </div>
     </div>
-    <a href="{{ route($listRoute) }}" class="btn btn-outline-secondary btn-sm">
+    <a href="{{ $listUrl }}" class="btn btn-outline-secondary btn-sm">
       <i class="bi bi-arrow-left"></i> Back
     </a>
   </div>

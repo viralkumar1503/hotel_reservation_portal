@@ -76,19 +76,21 @@
         <div class="stat-card-meta"><a href="{{ route('group-bookings.index', ['date_from' => '', 'date_to' => '']) }}">View bookings</a></div>
       </div>
     </div>
-    <div class="col-6 col-lg-3">
-      <div class="stat-card">
-        <div class="stat-card-label">Total Users</div>
-        <div class="stat-card-value">{{ number_format($stats['users']) }}</div>
-        <div class="stat-card-meta">
-          @can('viewAny', App\Models\User::class)
-            <a href="{{ route('users.index') }}">View users</a>
-          @else
-            Users
-          @endcan
+    @if (auth()->user()?->hasRole('Administrator'))
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-card-label">Total Users</div>
+          <div class="stat-card-value">{{ number_format($stats['users']) }}</div>
+          <div class="stat-card-meta">
+            @can('viewAny', App\Models\User::class)
+              <a href="{{ route('users.index') }}">View users</a>
+            @else
+              Users
+            @endcan
+          </div>
         </div>
       </div>
-    </div>
+    @endif
     <div class="col-6 col-lg-3">
       <div class="stat-card">
         <div class="stat-card-label">Arrivals Today</div>
@@ -149,9 +151,11 @@
               <td class="text-center">{{ $booking->rooms_per_night ?? '—' }}</td>
               <td class="text-center">{{ $booking->total_pax ?? '—' }}</td>
               <td class="text-end">
-                <a href="{{ route('enquiries.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="View">
-                  <i class="bi bi-eye"></i>
-                </a>
+                @can('view', $booking)
+                  <a href="{{ route('enquiries.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                @endcan
               </td>
             </tr>
           @empty
@@ -194,9 +198,11 @@
               <td class="text-center">{{ $booking->rooms_per_night ?? '—' }}</td>
               <td class="text-center">{{ $booking->total_pax ?? '—' }}</td>
               <td class="text-end">
-                <a href="{{ route('enquiries.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="View">
-                  <i class="bi bi-eye"></i>
-                </a>
+                @can('view', $booking)
+                  <a href="{{ route('enquiries.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                @endcan
               </td>
             </tr>
           @empty

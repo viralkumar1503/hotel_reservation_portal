@@ -902,7 +902,11 @@
 
   var arrivalEl = field('gb_check_in');
   if (arrivalEl) {
-    arrivalEl.min = localToday();
+    if (!arrivalEl.value || arrivalEl.value >= localToday()) {
+      arrivalEl.min = localToday();
+    } else {
+      arrivalEl.removeAttribute('min');
+    }
     arrivalEl.addEventListener('change', function () {
       updateDay();
       syncDepartureMin();

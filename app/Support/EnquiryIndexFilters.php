@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -132,6 +133,43 @@ class EnquiryIndexFilters
         }
 
         return $date->startOfMonth();
+    }
+
+    /**
+     * Keep the list query when a record is opened and the user comes back.
+     * A return from the detail page with no query is sent back to the last filters.
+     */
+    public static function redirectToRememberedList(Request $request, string $sessionKey, string $indexRoute): ?RedirectResponse
+    {
+        $saved = session($sessionKey);
+        $saved = is_string($saved) ? $saved : '';
+        $hasExplicitFilters = $request->hasAny([
+            'q',
+            'hotel_id',
+            'status',
+            'created_by',
+            'date_from',
+            'date_to',
+            'date_month',
+            'sort',
+            'dir',
+        ]);
+
+        if (! $hasExplicitFilters && $saved !== '' && self::previousUrlIsDetail($indexRoute)) {
+            return redirect()->to(route($indexRoute).'?'.$saved);
+        }
+
+        session([$sessionKey => $request->getQueryString() ?? '']);
+
+        return null;
+    }
+
+    private static function previousUrlIsDetail(string $indexRoute): bool
+    {
+        $previousPath = '/'.trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
+        $indexPath = '/'.trim((string) parse_url(route($indexRoute), PHP_URL_PATH), '/');
+
+        return str_starts_with($previousPath, $indexPath.'/') && $previousPath !== $indexPath;
     }
 
     public static function filterDate(Request $request, string $key): ?string

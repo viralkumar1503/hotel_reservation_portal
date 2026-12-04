@@ -16,7 +16,7 @@
       <p class="page-subtitle">Enquiries cancelled from the edit screen, with the cancellation reason.</p>
     </div>
     <a
-      href="{{ route('cancelled-inquiries.export', array_merge(request()->only(['q', 'hotel_id', 'sort', 'dir', 'date_from', 'date_to', 'date_month']), (! request()->exists('date_from') && ! request()->exists('date_to') && ! request()->exists('date_month')) ? ['date_from' => $dateFrom, 'date_to' => $dateTo] : [])) }}"
+        href="{{ route('cancelled-inquiries.export', array_merge(request()->only(['q', 'hotel_id', 'created_by', 'sort', 'dir', 'date_from', 'date_to', 'date_month']), (! request()->exists('date_from') && ! request()->exists('date_to') && ! request()->exists('date_month')) ? ['date_from' => $dateFrom, 'date_to' => $dateTo] : [])) }}"
       class="btn btn-outline-secondary btn-sm"
       title="Download the filtered list as Excel"
     >
@@ -32,6 +32,7 @@
         'dateFrom' => $dateFrom,
         'dateTo' => $dateTo,
         'hotels' => $hotels,
+        'creators' => $creators,
       ])
     </div>
     @include('enquiries.partials.list-table', [
@@ -43,6 +44,7 @@
       'emptyMessage' => 'No cancelled inquiries found.',
       'editRoute' => 'cancelled-inquiries.edit',
       'recordRoute' => 'cancelled-inquiries.show',
+      'pinIdentityColumns' => true,
     ])
     @include('partials.pagination-footer', ['paginator' => $enquiries])
   </div>

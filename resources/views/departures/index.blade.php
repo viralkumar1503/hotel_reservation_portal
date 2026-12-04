@@ -37,3 +37,13 @@
     <div class="table-footer"><span><strong>{{ $bookings->count() }}</strong> departure(s)</span></div>
   </div>
 @endsection
+
+@push('scripts')
+  <script>
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    });
+  </script>
+@endpush

@@ -75,6 +75,10 @@
       return '£'.number_format((float) $value, 2);
   };
   $date = fn ($value) => $value?->format('d M Y') ?? '—';
+  $groupListQuery = is_string($listQuery ?? null) ? $listQuery : '';
+  $groupListUrl = ! empty($cancelledContext)
+      ? route('cancelled-bookings.index')
+      : route('group-bookings.index').($groupListQuery !== '' ? '?'.$groupListQuery : '');
 @endphp
 
 <div class="gb-show">
@@ -83,7 +87,7 @@
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-1">
           <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{{ ! empty($cancelledContext) ? route('cancelled-bookings.index') : route('group-bookings.index') }}">{{ ! empty($cancelledContext) ? 'Cancelled Bookings' : 'Confirm Group Bookings' }}</a></li>
+          <li class="breadcrumb-item"><a href="{{ $groupListUrl }}">{{ ! empty($cancelledContext) ? 'Cancelled Bookings' : 'Confirm Group Bookings' }}</a></li>
           <li class="breadcrumb-item active">{{ $enquiry->block_id ?: ($enquiry->group_name ?: 'Booking') }}</li>
         </ol>
       </nav>
@@ -94,20 +98,22 @@
       </div>
     </div>
     <div class="show-actions">
-      <a href="{{ ! empty($cancelledContext) ? route('cancelled-bookings.index') : route('group-bookings.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+      <a href="{{ $groupListUrl }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
       @if (empty($cancelledContext))
         <a href="{{ route('group-bookings.contract', $enquiry) }}" class="btn btn-outline-primary btn-sm">
           <i class="bi bi-file-earmark-pdf"></i> Contract
         </a>
       @endif
-      @can('update', $enquiry)
-        @if (! $enquiry->is_cancel)
+      @if (! $enquiry->is_cancel)
+        @can('bookings.edit')
           <a href="{{ route('group-bookings.edit', $enquiry) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+        @endcan
+        @can('bookings.cancel')
           <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelGroupBookingModal">
             <i class="bi bi-x-circle"></i> Cancel
           </button>
-        @endif
-      @endcan
+        @endcan
+      @endif
     </div>
   </div>
 
@@ -390,7 +396,7 @@
 </div>
 
 @if (! $enquiry->is_cancel)
-  @can('update', $enquiry)
+  @can('bookings.cancel')
     <div class="modal fade" id="cancelGroupBookingModal" tabindex="-1" aria-labelledby="cancelGroupBookingModalTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

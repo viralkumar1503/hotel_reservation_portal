@@ -8,7 +8,8 @@
   $showQuotePdf = $showQuotePdf ?? (! $showCancellationReason);
   $highlightDates = $highlightDates ?? false;
   $viewOnlyActions = $viewOnlyActions ?? false;
-  $showCreatedBy = $showCreatedBy ?? false;
+  $pinIdentityColumns = (bool) ($pinIdentityColumns ?? false);
+  $showCreatedBy = (bool) ($showCreatedBy ?? false) || $pinIdentityColumns;
   $showAttachments = $showAttachments ?? false;
   $trackerOrder = $trackerOrder ?? false;
   $recordRoute = $showCancellationReason ? 'cancelled-bookings.show' : 'group-bookings.show';
@@ -37,6 +38,10 @@
     <thead>
       <tr>
         <th>Actions</th>
+        @if ($pinIdentityColumns)
+          <th>Hotel</th>
+          <th>Created by</th>
+        @endif
         @if ($showQuotePdf)
           <th>PDF</th>
         @endif
@@ -75,7 +80,9 @@
         <th>Invoice Status</th>
         <th>Invoice Sent On</th>
         <th>Invoice Amount</th>
-        <th>Hotel</th>
+        @unless ($pinIdentityColumns)
+          <th>Hotel</th>
+        @endunless
         <x-sortable-th column="status" label="Status" :default="$defaultSort" :default-dir="$defaultDir" />
         <th>Commission</th>
         <th>Twin RNs</th>
@@ -88,7 +95,7 @@
         @if ($showCancellationCharges)
           <th>Cancellation Charges</th>
         @endif
-        @if ($showCreatedBy)
+        @if ($showCreatedBy && ! $pinIdentityColumns)
           <th>Created by</th>
         @endif
         @if ($showAttachments)
@@ -103,20 +110,26 @@
         @endphp
         <tr>
           <td class="text-nowrap">
-            <a href="{{ route($recordRoute, $enquiry) }}" class="btn btn-sm btn-outline-secondary" title="View">
-              <i class="bi bi-eye"></i>
-            </a>
+            @can('bookings.view')
+              <a href="{{ route($recordRoute, $enquiry) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+            @endcan
             @unless ($showCancellationReason || $viewOnlyActions)
               <a href="{{ route('group-bookings.contract', $enquiry) }}" class="btn btn-sm btn-outline-primary" title="Hotel contract">
                 <i class="bi bi-file-earmark-pdf"></i>
               </a>
-              @can('update', $enquiry)
+              @can('bookings.edit')
                 <a href="{{ route('group-bookings.edit', $enquiry) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
                   <i class="bi bi-pencil"></i>
                 </a>
               @endcan
             @endunless
           </td>
+          @if ($pinIdentityColumns)
+            <td class="text-nowrap fw-semibold">{{ $enquiry->hotel?->name ?: '—' }}</td>
+            <td class="text-nowrap">{{ $enquiry->createdBy?->name ?: '—' }}</td>
+          @endif
           @if ($showQuotePdf)
             <td class="text-nowrap">
               @if ($enquiry->is_confirm && ! $enquiry->is_cancel && \App\Support\GroupQuotePdf::shouldGenerate($enquiry))
@@ -140,9 +153,9 @@
           <td class="text-nowrap">{{ $date($enquiry->contract_sent_on) }}</td>
           <td class="text-nowrap">{{ $date($enquiry->contract_received_on) }}</td>
           <td class="text-nowrap">{{ $text($enquiry->saved_to_doc) }}</td>
-          <td class="text-nowrap">@if ($enquiry->payment_term){{ $enquiry->payment_term }}@if ($enquiry->payment_term_days !== null) ({{ $enquiry->payment_term_days }} {{ (int) $enquiry->payment_term_days === 1 ? 'day' : 'days' }})@endif@else—@endif</td>
+          <td class="text-nowrap">@if ($enquiry->payment_term){{ $enquiry->payment_term }}@if ($enquiry->payment_term_days !== null) ({{ $enquiry->payment_term_days }} {{ (int) $enquiry->payment_term_days === 1 ? 'day' : 'days' }})@endif @else — @endif</td>
           <td class="text-nowrap">@if ($highlightDates)<x-date-alert :date="$enquiry->payment_due_date" />@else{{ $date($enquiry->payment_due_date) }}@endif</td>
-          <td class="text-nowrap">{{ $text($enquiry->payment_status) }}</td>
+          <td class="text-nowrap @if (! $showCancellationReason && strcasecmp((string) $enquiry->payment_status, 'Pending') === 0) text-danger fw-semibold @elseif (! $showCancellationReason && strcasecmp((string) $enquiry->payment_status, 'Received') === 0) text-success fw-semibold @endif">{{ $text($enquiry->payment_status) }}</td>
           <td class="text-nowrap">{{ $text($enquiry->cxl_policy) }}</td>
           <td class="text-nowrap">@if ($highlightDates)<x-date-alert :date="$enquiry->cxl_due_date" />@else{{ $date($enquiry->cxl_due_date) }}@endif</td>
           <td class="text-nowrap">{{ $date($enquiry->cxl_date) }}</td>
@@ -163,7 +176,9 @@
           <td class="text-nowrap">{{ $text($enquiry->invoice_status) }}</td>
           <td class="text-nowrap">{{ $date($enquiry->invoice_sent_on) }}</td>
           <td class="text-nowrap">{{ $money($enquiry->invoice_amount) }}</td>
-          <td class="text-nowrap fw-semibold">{{ $enquiry->hotel?->name ?: '—' }}</td>
+          @unless ($pinIdentityColumns)
+            <td class="text-nowrap fw-semibold">{{ $enquiry->hotel?->name ?: '—' }}</td>
+          @endunless
           <td><x-badge-status :status="$enquiry->status" /></td>
           <td class="text-nowrap">{{ $enquiry->has_commission === null ? '—' : ($enquiry->has_commission ? 'Yes' : 'No') }}</td>
           <td>{{ $enquiry->twin_rooms ?? '—' }}</td>
@@ -176,7 +191,7 @@
           @if ($showCancellationCharges)
             <td class="text-nowrap">{{ $enquiry->cancellation_charges === null ? '—' : ($enquiry->cancellation_charges ? 'Yes' : 'No') }}</td>
           @endif
-          @if ($showCreatedBy)
+          @if ($showCreatedBy && ! $pinIdentityColumns)
             <td class="text-nowrap">{{ $enquiry->assignedTo?->name ?: '—' }}</td>
           @endif
           @if ($showAttachments)
@@ -259,14 +274,16 @@
       @forelse ($rows as $enquiry)
         <tr>
           <td class="text-nowrap">
-            <a href="{{ route($recordRoute, $enquiry) }}" class="btn btn-sm btn-outline-secondary" title="View">
-              <i class="bi bi-eye"></i>
-            </a>
+            @can('bookings.view')
+              <a href="{{ route($recordRoute, $enquiry) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+            @endcan
             @unless ($showCancellationReason || $viewOnlyActions)
               <a href="{{ route('group-bookings.contract', $enquiry) }}" class="btn btn-sm btn-outline-primary" title="Hotel contract">
                 <i class="bi bi-file-earmark-pdf"></i>
               </a>
-              @can('update', $enquiry)
+              @can('bookings.edit')
                 <a href="{{ route('group-bookings.edit', $enquiry) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
                   <i class="bi bi-pencil"></i>
                 </a>
@@ -297,7 +314,7 @@
           <td class="text-nowrap">{{ $date($enquiry->contract_sent_on) }}</td>
           <td class="text-nowrap">{{ $date($enquiry->contract_received_on) }}</td>
           <td class="text-nowrap">{{ $text($enquiry->saved_to_doc) }}</td>
-          <td class="text-nowrap">@if ($enquiry->payment_term){{ $enquiry->payment_term }}@if ($enquiry->payment_term_days !== null) ({{ $enquiry->payment_term_days }} {{ (int) $enquiry->payment_term_days === 1 ? 'day' : 'days' }})@endif@else—@endif</td>
+          <td class="text-nowrap">@if ($enquiry->payment_term){{ $enquiry->payment_term }}@if ($enquiry->payment_term_days !== null) ({{ $enquiry->payment_term_days }} {{ (int) $enquiry->payment_term_days === 1 ? 'day' : 'days' }})@endif @else — @endif</td>
           <td class="text-nowrap">@if ($highlightDates)<x-date-alert :date="$enquiry->payment_due_date" />@else{{ $date($enquiry->payment_due_date) }}@endif</td>
           <td class="text-nowrap">{{ $text($enquiry->payment_status) }}</td>
           <td class="text-nowrap">{{ $text($enquiry->cxl_policy) }}</td>

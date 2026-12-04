@@ -203,9 +203,11 @@
               <td class="text-end">£{{ number_format((float) ($booking->grand_total ?? 0), 2) }}</td>
               <td><x-badge-status :status="$booking->status" /></td>
               <td class="text-end">
-                <a href="{{ route('enquiries.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="View">
-                  <i class="bi bi-eye"></i>
-                </a>
+                @can('view', $booking)
+                  <a href="{{ route('enquiries.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                @endcan
               </td>
             </tr>
           @empty

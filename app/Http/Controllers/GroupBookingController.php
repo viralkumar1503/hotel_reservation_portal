@@ -27,9 +27,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GroupBookingController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         abort_unless(auth()->user()?->can('bookings.view'), 403);
+
+        if ($redirect = EnquiryIndexFilters::redirectToRememberedList($request, 'group-bookings.index', 'group-bookings.index')) {
+            return $redirect;
+        }
 
         $bookings = $this->filteredQuery($request)->paginate(10)->withQueryString();
         $hotels = Hotel::query()
@@ -52,7 +56,9 @@ class GroupBookingController extends Controller
         $importPreview = session('group_booking_import');
         $importHotel = HotelAccess::currentHotel();
 
-        return view('group-bookings.index', compact('bookings', 'hotels', 'dateFrom', 'dateTo', 'reminders', 'importPreview', 'importHotel'));
+        $creators = HotelAccess::canAccessAllHotels() ? null : HotelAccess::usersForCurrentHotel();
+
+        return view('group-bookings.index', compact('bookings', 'hotels', 'dateFrom', 'dateTo', 'reminders', 'importPreview', 'importHotel', 'creators'));
     }
 
     public function show(Enquiry $enquiry): View
@@ -61,7 +67,10 @@ class GroupBookingController extends Controller
         abort_unless($enquiry->is_confirm, 404);
         HotelAccess::ensure(null, $enquiry->hotel_id);
 
-        return view('group-bookings.show', compact('enquiry'));
+        return view('group-bookings.show', [
+            'enquiry' => $enquiry,
+            'listQuery' => session('group-bookings.index', ''),
+        ]);
     }
 
     public function export(Request $request): StreamedResponse
@@ -263,7 +272,7 @@ class GroupBookingController extends Controller
 
     public function edit(Enquiry $enquiry): View
     {
-        $this->authorize('update', $enquiry);
+        abort_unless(auth()->user()?->can('bookings.edit'), 403);
         abort_unless($enquiry->is_confirm && ! $enquiry->is_cancel, 404);
         HotelAccess::ensure(null, $enquiry->hotel_id);
 
@@ -322,7 +331,7 @@ class GroupBookingController extends Controller
 
     public function storeContractPhoto(Request $request, Enquiry $enquiry): RedirectResponse
     {
-        $this->authorize('update', $enquiry);
+        abort_unless(auth()->user()?->can('bookings.edit'), 403);
         abort_unless($enquiry->is_confirm && ! $enquiry->is_cancel, 404);
         HotelAccess::ensure(null, $enquiry->hotel_id);
 
@@ -380,7 +389,7 @@ class GroupBookingController extends Controller
 
     public function destroyContractPhoto(Enquiry $enquiry, EnquiryContractPhoto $photo): RedirectResponse
     {
-        $this->authorize('update', $enquiry);
+        abort_unless(auth()->user()?->can('bookings.edit'), 403);
         abort_unless($enquiry->is_confirm && ! $enquiry->is_cancel, 404);
         HotelAccess::ensure(null, $enquiry->hotel_id);
         abort_unless((int) $photo->enquiry_id === (int) $enquiry->id, 404);
@@ -488,7 +497,7 @@ class GroupBookingController extends Controller
 
     public function updateContract(Request $request, Enquiry $enquiry): RedirectResponse
     {
-        $this->authorize('update', $enquiry);
+        abort_unless(auth()->user()?->can('bookings.edit'), 403);
         abort_unless($enquiry->is_confirm && ! $enquiry->is_cancel, 404);
         HotelAccess::ensure(null, $enquiry->hotel_id);
 
@@ -634,7 +643,7 @@ class GroupBookingController extends Controller
     {
         $query = Enquiry::query()
             ->accessibleBy()
-            ->with(['travelAgency', 'hotel', 'assignedTo', 'contact'])
+            ->with(['travelAgency', 'hotel', 'assignedTo', 'createdBy', 'contact'])
             ->groupBookings();
 
         if ($request->filled('q')) {
@@ -652,6 +661,10 @@ class GroupBookingController extends Controller
         if ($request->filled('hotel_id')) {
             HotelAccess::ensure(null, $request->integer('hotel_id'));
             $query->where('hotel_id', $request->integer('hotel_id'));
+        }
+
+        if ($request->filled('created_by')) {
+            $query->where('created_by', $request->integer('created_by'));
         }
 
         EnquiryIndexFilters::applyDateRange($query, $request, 'enquiry_date', 'date_from', 'date_to', 'date_month');

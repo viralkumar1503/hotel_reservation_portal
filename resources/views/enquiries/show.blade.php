@@ -646,4 +646,22 @@
 
 @push('scripts')
 <script src="{{ asset('assets/js/enquiry-validation.js') }}?v={{ @filemtime(public_path('assets/js/enquiry-validation.js')) }}"></script>
+@if (session('scroll_remark'))
+<script>
+  (function () {
+    function scrollToRemark() {
+      var section = document.getElementById('client-response');
+      var target = section ? (section.closest('.row') || section) : null;
+      if (target) {
+        target.scrollIntoView({ block: 'end' });
+      } else {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', scrollToRemark);
+    window.addEventListener('load', scrollToRemark);
+  })();
+</script>
+@endif
 @endpush

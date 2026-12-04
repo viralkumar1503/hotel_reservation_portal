@@ -353,7 +353,7 @@
               @foreach ($enquiry->contractPhotos as $photo)
                 <div class="contract-photo-manage-item">
                   <img src="{{ route('group-bookings.contract.photos.show', [$enquiry, $photo]) }}" alt="{{ $photo->original_name ?: 'Hotel photo' }}">
-                  @can('update', $enquiry)
+                  @can('bookings.edit')
                     @unless ($enquiry->is_cancel)
                       <form method="POST" action="{{ route('group-bookings.contract.photos.destroy', [$enquiry, $photo]) }}" class="photo-remove" data-confirm-title="Remove photo" data-confirm="Remove this photo from the contract?" data-confirm-button="Remove">
                         @csrf
@@ -371,7 +371,7 @@
             <div class="text-secondary small mb-3">No photos attached yet.</div>
           @endif
 
-          @can('update', $enquiry)
+          @can('bookings.edit')
             @unless ($enquiry->is_cancel)
               <form method="POST" action="{{ route('group-bookings.contract.photos.store', $enquiry) }}" enctype="multipart/form-data" class="row g-2 align-items-end">
                 @csrf
@@ -429,7 +429,7 @@
           </div>
         </div>
 
-        @can('update', $enquiry)
+        @can('bookings.edit')
           @unless ($enquiry->is_cancel)
             <button type="submit" class="btn btn-accent mt-3">
               <i class="bi bi-check-lg"></i> Save editable contract

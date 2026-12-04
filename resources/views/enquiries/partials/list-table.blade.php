@@ -5,7 +5,8 @@
   $emptyMessage = $emptyMessage ?? 'No records found.';
   $variant = $variant ?? 'full';
   $showCancellationReason = $showCancellationReason ?? false;
-  $showCreatedBy = ($showCreatedBy ?? false) && auth()->user()?->hasRole('Administrator');
+  $pinIdentityColumns = (bool) ($pinIdentityColumns ?? false);
+  $showCreatedBy = $pinIdentityColumns || (($showCreatedBy ?? false) && auth()->user()?->hasRole('Administrator'));
   $readOnly = $readOnly ?? false;
   $viewOnlyActions = $viewOnlyActions ?? false;
   $recordRoute = $recordRoute ?? 'enquiries.show';
@@ -29,6 +30,9 @@
       <tr>
         <th>Actions</th>
         <th>Hotel</th>
+        @if ($pinIdentityColumns)
+          <th>Created by</th>
+        @endif
         <x-sortable-th column="enquiry_date" label="Enquiry Date" :default="$defaultSort" :default-dir="$defaultDir" />
         <x-sortable-th column="response_date" label="Response Date" :default="$defaultSort" :default-dir="$defaultDir" />
         <x-sortable-th column="check_in" label="Arrival Date" :default="$defaultSort" :default-dir="$defaultDir" />
@@ -40,7 +44,7 @@
         <x-sortable-th column="ref" label="Ref No" :default="$defaultSort" :default-dir="$defaultDir" />
         <x-sortable-th column="email" label="Email ID" :default="$defaultSort" :default-dir="$defaultDir" />
         <x-sortable-th column="status" label="Status" :default="$defaultSort" :default-dir="$defaultDir" />
-        @if ($showCreatedBy)
+        @if ($showCreatedBy && ! $pinIdentityColumns)
           <th>Created by</th>
         @endif
         <th>Single</th>
@@ -94,6 +98,9 @@
             @endunless
           </td>
           <td class="text-nowrap fw-semibold">{{ $enquiry->hotel?->name ?: '—' }}</td>
+          @if ($pinIdentityColumns)
+            <td class="text-nowrap">{{ $enquiry->createdBy?->name ?: '—' }}</td>
+          @endif
           <td class="text-nowrap">{{ $enquiry->enquiry_date?->format('d M Y') ?? '—' }}</td>
           <td class="text-nowrap">{{ $enquiry->response_date?->format('d M Y') ?? '—' }}</td>
           <td><x-date-alert :date="$enquiry->check_in" :window="14" /></td>
@@ -105,7 +112,7 @@
           <td class="text-nowrap">{{ $enquiry->ref ?: '—' }}</td>
           <td class="text-nowrap">{{ $enquiry->email ?: '—' }}</td>
           <td><x-badge-status :status="$enquiry->status" /></td>
-          @if ($showCreatedBy)
+          @if ($showCreatedBy && ! $pinIdentityColumns)
             <td class="text-nowrap">{{ $enquiry->createdBy?->name ?: '—' }}</td>
           @endif
           <td>{{ $enquiry->single_rooms ?? '—' }}</td>

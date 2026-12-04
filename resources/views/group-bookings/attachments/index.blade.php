@@ -28,6 +28,48 @@
   </div>
 
   <div class="card">
+    <div class="table-toolbar">
+      <form method="GET" action="{{ route('group-bookings.attachments.index', $enquiry) }}" class="enquiry-filters">
+        <div class="enquiry-filters-grid">
+          <div class="enquiry-filter-field">
+            <label for="attachment_q" class="enquiry-filter-label">Search</label>
+            <div class="input-group input-group-sm search-input">
+              <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search text-muted"></i></span>
+              <input
+                type="search"
+                name="q"
+                id="attachment_q"
+                class="form-control form-control-sm border-start-0"
+                placeholder="Title, feedback, or file"
+                value="{{ request('q') }}"
+              >
+            </div>
+          </div>
+          <div class="enquiry-filter-field">
+            <label for="attachment_from" class="enquiry-filter-label">Start date</label>
+            <div class="date-placeholder-wrap">
+              <input type="date" name="date_from" id="attachment_from" class="form-control form-control-sm" value="{{ request('date_from') }}" title="Start date">
+              <span class="date-placeholder" aria-hidden="true">DD/MM/YYYY</span>
+            </div>
+          </div>
+          <div class="enquiry-filter-field">
+            <label for="attachment_to" class="enquiry-filter-label">End date</label>
+            <div class="date-placeholder-wrap">
+              <input type="date" name="date_to" id="attachment_to" class="form-control form-control-sm" value="{{ request('date_to') }}" title="End date" @if (request('date_from')) min="{{ request('date_from') }}" @endif>
+              <span class="date-placeholder" aria-hidden="true">DD/MM/YYYY</span>
+            </div>
+          </div>
+          <div class="enquiry-filter-actions">
+            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-funnel"></i> Filter</button>
+            @if (request()->hasAny(['q', 'date_from', 'date_to']))
+              <a href="{{ route('group-bookings.attachments.index', $enquiry) }}" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-x-circle"></i> Clear
+              </a>
+            @endif
+          </div>
+        </div>
+      </form>
+    </div>
     <div class="table-wrapper">
       <table class="table table-hover mb-0 align-middle">
         <thead>
@@ -64,10 +106,14 @@
             <tr>
               <td colspan="5" class="text-center text-secondary py-5">
                 <div class="mb-2"><i class="bi bi-paperclip fs-3"></i></div>
-                <div>No attachments yet.</div>
-                <a href="{{ route('group-bookings.attachments.create', $enquiry) }}" class="btn btn-accent btn-sm mt-2">
-                  <i class="bi bi-plus-lg"></i> Add
-                </a>
+                @if (request()->hasAny(['q', 'date_from', 'date_to']))
+                  <div>No attachments match this filter.</div>
+                @else
+                  <div>No attachments yet.</div>
+                  <a href="{{ route('group-bookings.attachments.create', $enquiry) }}" class="btn btn-accent btn-sm mt-2">
+                    <i class="bi bi-plus-lg"></i> Add
+                  </a>
+                @endif
               </td>
             </tr>
           @endforelse

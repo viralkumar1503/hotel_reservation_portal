@@ -17,7 +17,7 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
       <a
-        href="{{ route('group-bookings.export', array_merge(request()->only(['q', 'hotel_id', 'sort', 'dir', 'date_from', 'date_to', 'date_month']), (! request()->exists('date_from') && ! request()->exists('date_to') && ! request()->exists('date_month')) ? ['date_from' => $dateFrom, 'date_to' => $dateTo] : [])) }}"
+        href="{{ route('group-bookings.export', array_merge(request()->only(['q', 'hotel_id', 'created_by', 'sort', 'dir', 'date_from', 'date_to', 'date_month']), (! request()->exists('date_from') && ! request()->exists('date_to') && ! request()->exists('date_month')) ? ['date_from' => $dateFrom, 'date_to' => $dateTo] : [])) }}"
         class="btn btn-outline-secondary btn-sm"
         title="Download the filtered list as Excel"
       >
@@ -135,6 +135,7 @@
         'dateFrom' => $dateFrom,
         'dateTo' => $dateTo,
         'hotels' => $hotels,
+        'creators' => $creators,
       ])
       @if (request()->filled('hotel_id'))
         @php
@@ -158,6 +159,7 @@
       'emptyMessage' => 'No confirmed bookings found.',
       'showAttachments' => true,
       'trackerOrder' => true,
+      'pinIdentityColumns' => true,
     ])
 
     @include('partials.pagination-footer', ['paginator' => $bookings])
@@ -172,5 +174,10 @@
     new bootstrap.Modal(modalEl).show();
   }
 })();
+window.addEventListener('pageshow', function (event) {
+  if (event.persisted) {
+    window.location.reload();
+  }
+});
 </script>
 @endpush

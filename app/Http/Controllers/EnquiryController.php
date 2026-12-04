@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\EnquiryFieldRules;
 use App\Support\EnquiryIndexFilters;
+use App\Support\HotelAccess;
 use App\Support\GroupQuotePdf;
 use App\Support\QuerySort;
 use App\Support\SimpleXlsxWriter;
@@ -67,9 +68,9 @@ class EnquiryController extends Controller
             ->orderBy('title')
             ->pluck('title')
             ->values();
-        $creators = User::query()
-            ->orderBy('name')
-            ->get(['id', 'name']);
+        $creators = HotelAccess::canAccessAllHotels()
+            ? User::query()->orderBy('name')->get(['id', 'name'])
+            : HotelAccess::usersForCurrentHotel();
 
         return view('enquiries.index', compact(
             'enquiries',
@@ -217,8 +218,14 @@ class EnquiryController extends Controller
             }
         }
 
+        $checkInRules = ['required', 'date'];
+        $existingArrival = $enquiry->check_in?->toDateString();
+        if (! $existingArrival || $existingArrival >= now()->toDateString()) {
+            $checkInRules[] = 'after_or_equal:today';
+        }
+
         $data = $request->validate([
-            'check_in' => ['required', 'date', 'after_or_equal:today'],
+            'check_in' => $checkInRules,
             'check_out' => ['required', 'date', 'after:check_in'],
             'day' => ['nullable', 'string', 'max:20'],
             'nights' => ['required', 'integer', 'min:0'],
@@ -500,8 +507,9 @@ class EnquiryController extends Controller
 
     public function cancelBooking(Request $request, Enquiry $enquiry): RedirectResponse
     {
-        $this->authorize('update', $enquiry);
+        abort_unless(auth()->user()?->can('bookings.cancel'), 403);
         abort_unless($enquiry->is_confirm && ! $enquiry->is_cancel, 404);
+        \App\Support\HotelAccess::ensure(null, $enquiry->hotel_id);
 
         if ($request->input('cxl_date') === '') {
             $request->merge(['cxl_date' => null]);
@@ -673,6 +681,8 @@ class EnquiryController extends Controller
 
         return redirect()
             ->route($showRoute, $enquiry)
+            ->withFragment('client-response')
+            ->with('scroll_remark', true)
             ->with('success', 'Remark saved for '.$enquiry->group_name.'.');
     }
 

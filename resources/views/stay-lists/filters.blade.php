@@ -7,9 +7,13 @@
   $dateFromId = $prefix.'_from';
   $dateToId = $prefix.'_to';
   $dateMonth = \App\Support\EnquiryIndexFilters::monthValue(request(), $dateFrom ?? null, $dateTo ?? null, 'date_month');
+  $creators = $creators ?? null;
   $clearKeys = ! empty($statuses ?? null)
       ? ['q', 'hotel_id', 'status', 'date_from', 'date_to', 'date_month']
       : ['q', 'hotel_id', 'date_from', 'date_to', 'date_month'];
+  if ($creators !== null) {
+      $clearKeys[] = 'created_by';
+  }
 @endphp
 <form method="GET" action="{{ route($filterRoute) }}" class="enquiry-filters">
   <div class="enquiry-filters-grid">
@@ -43,6 +47,17 @@
           <option value="">All statuses</option>
           @foreach ($statuses as $status)
             <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucwords(str_replace('_', ' ', $status)) }}</option>
+          @endforeach
+        </select>
+      </div>
+    @endif
+    @if ($creators !== null)
+      <div class="enquiry-filter-field">
+        <label for="{{ $prefix }}_created_by" class="enquiry-filter-label">Created by</label>
+        <select name="created_by" id="{{ $prefix }}_created_by" class="form-select form-select-sm select2" data-width="100%">
+          <option value="">Created by</option>
+          @foreach ($creators as $creator)
+            <option value="{{ $creator->id }}" @selected((string) request('created_by') === (string) $creator->id)>{{ $creator->name }}</option>
           @endforeach
         </select>
       </div>

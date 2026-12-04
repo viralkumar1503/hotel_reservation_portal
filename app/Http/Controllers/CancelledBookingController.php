@@ -24,7 +24,9 @@ class CancelledBookingController extends Controller
         $hotels = Hotel::optionsForSelect();
         [$dateFrom, $dateTo] = EnquiryIndexFilters::dateBounds($request, 'date_from', 'date_to', 'date_month');
 
-        return view('cancelled-bookings.index', compact('bookings', 'hotels', 'dateFrom', 'dateTo'));
+        $creators = HotelAccess::canAccessAllHotels() ? null : HotelAccess::usersForCurrentHotel();
+
+        return view('cancelled-bookings.index', compact('bookings', 'hotels', 'dateFrom', 'dateTo', 'creators'));
     }
 
     public function show(Enquiry $enquiry): View
@@ -151,7 +153,7 @@ class CancelledBookingController extends Controller
     {
         $query = Enquiry::query()
             ->accessibleBy()
-            ->with(['hotel', 'travelAgency', 'contact'])
+            ->with(['hotel', 'travelAgency', 'contact', 'createdBy'])
             ->cancelledBookings();
 
         if ($request->filled('q')) {
@@ -170,6 +172,10 @@ class CancelledBookingController extends Controller
         if ($request->filled('hotel_id')) {
             HotelAccess::ensure(null, $request->integer('hotel_id'));
             $query->where('hotel_id', $request->integer('hotel_id'));
+        }
+
+        if ($request->filled('created_by')) {
+            $query->where('created_by', $request->integer('created_by'));
         }
 
         EnquiryIndexFilters::applyDateRange($query, $request, 'enquiry_date', 'date_from', 'date_to', 'date_month');

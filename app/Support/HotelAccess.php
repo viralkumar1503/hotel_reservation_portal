@@ -152,6 +152,24 @@ class HotelAccess
         session()->forget('current_hotel_id');
     }
 
+    /**
+     * Users assigned to the hotel the current user is working in.
+     *
+     * @return Collection<int, User>
+     */
+    public static function usersForCurrentHotel(): Collection
+    {
+        $hotelId = self::currentHotelId();
+        if ($hotelId === null) {
+            return collect();
+        }
+
+        return User::query()
+            ->whereHas('hotels', fn ($query) => $query->where('hotels.id', $hotelId))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
+
     public static function allows(?User $user, int|string|null $hotelId): bool
     {
         if ($hotelId === null || $hotelId === '') {

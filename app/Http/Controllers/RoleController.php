@@ -132,11 +132,7 @@ class RoleController extends Controller
         ]);
 
         // Role names are fixed; only permissions can be updated.
-        if ($role->name === 'Administrator') {
-            $role->syncPermissions(Permission::query()->pluck('name')->all());
-        } else {
-            $role->syncPermissions($validated['permissions'] ?? []);
-        }
+        $role->syncPermissions($validated['permissions'] ?? []);
 
         Audit::log('updated', 'roles', $role->name, $role);
 

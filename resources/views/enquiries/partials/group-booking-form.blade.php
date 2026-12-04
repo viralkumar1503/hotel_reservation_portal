@@ -54,7 +54,7 @@
         <div class="col-md-6 col-xl-3">
           <label for="gb_check_in" class="form-label">Date of Arrival <span class="text-danger">*</span></label>
           <div class="date-placeholder-wrap">
-            <input type="date" name="check_in" id="gb_check_in" class="form-control @error('check_in') is-invalid @enderror" value="{{ $v('check_in') }}" min="{{ now()->toDateString() }}" required>
+            <input type="date" name="check_in" id="gb_check_in" class="form-control @error('check_in') is-invalid @enderror" value="{{ $v('check_in') }}" @if ((string) $v('check_in') === '' || (string) $v('check_in') >= now()->toDateString()) min="{{ now()->toDateString() }}" @endif required>
             <span class="date-placeholder" aria-hidden="true">DD/MM/YYYY</span>
           </div>
           @error('check_in')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
@@ -457,9 +457,11 @@
   <div class="enquiry-sticky-actions">
     <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Submit group booking</button>
     @if ($enquiry->is_confirm && ! $enquiry->is_cancel)
-      <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelGroupBookingModal">
-        <i class="bi bi-x-circle"></i> Cancel group booking
-      </button>
+      @can('bookings.cancel')
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelGroupBookingModal">
+          <i class="bi bi-x-circle"></i> Cancel group booking
+        </button>
+      @endcan
     @endif
     @isset($groupBookingBackUrl)
       <a href="{{ $groupBookingBackUrl }}" class="btn btn-outline-secondary">Back</a>

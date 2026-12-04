@@ -5,10 +5,7 @@
 
 @section('content')
   @php
-    $isAdminRole = $role->name === 'Administrator';
-    $selected = $isAdminRole
-      ? collect($permissionGroups)->flatMap(fn ($g) => collect($g['permissions'])->pluck('name'))->all()
-      : old('permissions', $role->permissions->pluck('name')->all());
+    $selected = old('permissions', $role->permissions->pluck('name')->all());
   @endphp
 
   <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
@@ -48,16 +45,9 @@
         <span>Permissions</span>
       </div>
       <div class="card-body">
-        @if ($isAdminRole)
-          <div class="alert alert-info small mb-4">
-            <strong>Administrator</strong> always has full access to every module.
-            Permissions below are locked and cannot be reduced.
-          </div>
-        @else
-          <p class="small text-secondary mb-4 mb-md-3">
-            Tip: turn on <strong>View</strong> for a module so it appears in the sidebar. Use a module’s <strong>All</strong> switch to select every action in that module.
-          </p>
-        @endif
+        <p class="small text-secondary mb-4 mb-md-3">
+          Tip: turn on <strong>View</strong> for a module so it appears in the sidebar. Use a module’s <strong>All</strong> switch to select every action in that module.
+        </p>
 
         <div class="row g-3">
           @foreach ($permissionGroups as $group)
@@ -73,20 +63,18 @@
                     <div class="fw-semibold">{{ $group['label'] }}</div>
                     <div class="small text-secondary">{{ count($group['permissions']) }} actions</div>
                   </div>
-                  @unless ($isAdminRole)
-                    <div class="form-check form-switch m-0">
-                      <input
-                        class="form-check-input role-group-toggle"
-                        type="checkbox"
-                        role="switch"
-                        id="group_toggle_{{ $group['key'] }}"
-                        data-group="{{ $group['key'] }}"
-                        @checked($allSelected)
-                        title="Select all in {{ $group['label'] }}"
-                      >
-                      <label class="form-check-label small" for="group_toggle_{{ $group['key'] }}">All</label>
-                    </div>
-                  @endunless
+                  <div class="form-check form-switch m-0">
+                    <input
+                      class="form-check-input role-group-toggle"
+                      type="checkbox"
+                      role="switch"
+                      id="group_toggle_{{ $group['key'] }}"
+                      data-group="{{ $group['key'] }}"
+                      @checked($allSelected)
+                      title="Select all in {{ $group['label'] }}"
+                    >
+                    <label class="form-check-label small" for="group_toggle_{{ $group['key'] }}">All</label>
+                  </div>
                 </div>
 
                 <div class="d-flex flex-column gap-2">
@@ -100,11 +88,7 @@
                         id="perm_{{ $permission['id'] }}"
                         data-group="{{ $group['key'] }}"
                         @checked(in_array($permission['name'], $selected, true))
-                        @disabled($isAdminRole)
                       >
-                      @if ($isAdminRole)
-                        <input type="hidden" name="permissions[]" value="{{ $permission['name'] }}">
-                      @endif
                       <label class="form-check-label" for="perm_{{ $permission['id'] }}">
                         {{ $permission['label'] }}
                         <span class="text-secondary small d-block">{{ $permission['name'] }}</span>
@@ -128,7 +112,6 @@
 @endsection
 
 @push('scripts')
-  @unless ($isAdminRole)
     <script>
       (function () {
         const form = document.getElementById('rolePermissionsForm');
@@ -166,5 +149,4 @@
         });
       })();
     </script>
-  @endunless
 @endpush
