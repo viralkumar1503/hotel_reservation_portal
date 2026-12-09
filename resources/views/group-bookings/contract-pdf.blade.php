@@ -70,6 +70,10 @@
             color: #02225a;
             font-size: 11px;
         }
+        .two-col th,
+        .two-col td {
+            width: 50%;
+        }
         .requirements td:first-child {
             width: 31%;
             font-weight: 700;

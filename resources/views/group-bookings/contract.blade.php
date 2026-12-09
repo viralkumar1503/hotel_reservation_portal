@@ -120,6 +120,10 @@
     color: #02225a;
     font-size: 12px;
   }
+  .gb-contract .contract-paper .two-col th,
+  .gb-contract .contract-paper .two-col td {
+    width: 50%;
+  }
   .gb-contract .contract-paper .requirements td:first-child {
     width: 31%;
     font-weight: 700;

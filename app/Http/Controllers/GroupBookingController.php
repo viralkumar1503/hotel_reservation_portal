@@ -667,7 +667,7 @@ class GroupBookingController extends Controller
             $query->where('created_by', $request->integer('created_by'));
         }
 
-        EnquiryIndexFilters::applyDateRange($query, $request, 'enquiry_date', 'date_from', 'date_to', 'date_month');
+        EnquiryIndexFilters::applyDateRange($query, $request, 'check_in', 'date_from', 'date_to', 'date_month');
 
         QuerySort::apply($query, $request, [
             'check_in' => 'check_in',
