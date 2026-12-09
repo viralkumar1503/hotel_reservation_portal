@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Enquiry;
 use App\Models\EnquiryContractPhoto;
@@ -21,7 +22,7 @@ class BookingContractHtml
     public static function build(Enquiry $enquiry, ?Hotel $hotel = null): string
     {
         $hotel ??= $enquiry->hotel;
-        $enquiry->loadMissing(['travelAgency', 'contact', 'contractPhotos']);
+        $enquiry->loadMissing(['travelAgency', 'contact', 'contractPhotos', 'createdBy', 'assignedTo']);
         $hotel?->loadMissing(['company', 'managerUser']);
 
         $company = $hotel?->company;
@@ -29,7 +30,7 @@ class BookingContractHtml
         $contact = $enquiry->contact;
         $manager = $hotel?->managerUser;
 
-        $signer = Auth::user();
+        $signer = self::resolveSigner($enquiry);
         $hotelRole = $signer?->job_title
             ?: ($manager?->job_title ?: ($hotel?->manager_name ? 'Hotel Manager' : null));
         $hotelStreet = self::flatten($company?->trading_address ?: $company?->address ?: $company?->registered_address);
@@ -204,6 +205,33 @@ class BookingContractHtml
             (string) $user->signature_path,
             $user->signature_mime_type ?: 'image/png'
         );
+    }
+
+    public static function resolveSigner(Enquiry $enquiry): ?User
+    {
+        $enquiry->loadMissing(['createdBy', 'assignedTo']);
+
+        $confirmedBy = AuditLog::query()
+            ->with('user')
+            ->where('auditable_type', $enquiry->getMorphClass())
+            ->where('auditable_id', $enquiry->getKey())
+            ->where('action', 'confirmed')
+            ->latest('id')
+            ->first()?->user;
+
+        $candidates = array_filter([
+            $confirmedBy,
+            $enquiry->createdBy,
+            $enquiry->assignedTo,
+        ]);
+
+        foreach ($candidates as $candidate) {
+            if ($candidate->hasSignature()) {
+                return $candidate;
+            }
+        }
+
+        return $candidates !== [] ? reset($candidates) : Auth::user();
     }
 
     private static function storageDataUri(string $disk, string $path, string $mime): ?string

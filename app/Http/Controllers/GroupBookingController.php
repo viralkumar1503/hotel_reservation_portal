@@ -292,6 +292,8 @@ class GroupBookingController extends Controller
             'contact',
             'bookingContractHotel',
             'contractPhotos',
+            'createdBy',
+            'assignedTo',
         ]);
 
         $selectedHotel = $enquiry->hotel;
@@ -307,7 +309,7 @@ class GroupBookingController extends Controller
                     ! str_contains($savedHtml, 'data:image')
                     && (
                         (bool) $selectedHotel?->hasLogo()
-                        || (bool) auth()->user()?->hasSignature()
+                        || (bool) BookingContractHtml::resolveSigner($enquiry)?->hasSignature()
                     )
                 )
                 || ! str_contains($savedHtml, 'signature-row')
