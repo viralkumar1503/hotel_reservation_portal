@@ -53,7 +53,7 @@ class GroupBookingController extends Controller
             ]);
         [$dateFrom, $dateTo] = EnquiryIndexFilters::dateBounds($request, 'date_from', 'date_to', 'date_month');
         $reminders = $this->reminders();
-        $importPreview = session('group_booking_import');
+        $importPreview = app(GroupBookingExcelImporter::class)->formatPreviewDates(session('group_booking_import'));
         $importHotel = HotelAccess::currentHotel();
 
         $creators = HotelAccess::canAccessAllHotels() ? null : HotelAccess::usersForCurrentHotel();

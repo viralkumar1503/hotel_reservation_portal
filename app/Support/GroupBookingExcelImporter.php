@@ -440,6 +440,36 @@ class GroupBookingExcelImporter
     }
 
     /**
+     * Show arrival and departure dates as dd-mm-yy in the upload preview.
+     * Display only: the uploaded values that get saved are left as they are.
+     *
+     * @param  array{headers: list<string>, rows: list<array<string, string|null>>}|null  $preview
+     * @return array{headers: list<string>, rows: list<array<string, string|null>>}|null
+     */
+    public function formatPreviewDates(?array $preview): ?array
+    {
+        if ($preview === null) {
+            return null;
+        }
+
+        $fields = $this->importHeaderFields();
+        foreach ($preview['rows'] as $index => $row) {
+            foreach ($row as $header => $value) {
+                $field = $fields[$this->normalizeHeader((string) $header)] ?? null;
+                if (! in_array($field, ['check_in', 'check_out'], true)) {
+                    continue;
+                }
+                $date = $this->toDate($value);
+                if ($date !== null) {
+                    $preview['rows'][$index][$header] = Carbon::parse($date)->format('d-m-y');
+                }
+            }
+        }
+
+        return $preview;
+    }
+
+    /**
      * @param  list<array<string, string|null>>  $rows
      * @return array{saved: int, errors: list<string>}
      */
