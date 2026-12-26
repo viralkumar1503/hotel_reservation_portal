@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Enquiry;
 use App\Models\Hotel;
 use App\Models\User;
+use App\Support\DashboardCharts;
 use App\Support\HotelAccess;
 use Illuminate\View\View;
 
@@ -56,6 +57,9 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        return view('dashboard.index', compact('stats', 'upcomingArrivals', 'upcomingDepartures', 'currentHotel', 'allocatedHotels'));
+        $revenueChart = auth()->user()->can('revenue.view') ? DashboardCharts::revenueByMonth() : null;
+        $outcomeChart = DashboardCharts::enquiryOutcomes();
+
+        return view('dashboard.index', compact('stats', 'upcomingArrivals', 'upcomingDepartures', 'currentHotel', 'allocatedHotels', 'revenueChart', 'outcomeChart'));
     }
 }

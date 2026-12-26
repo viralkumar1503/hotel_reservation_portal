@@ -99,6 +99,8 @@
     @endif
   </div>
 
+  @include('dashboard.partials.charts')
+
   <div class="card mb-4">
     <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3 px-4">
       <h2 class="h5 fw-semibold mb-0">Upcoming arrivals</h2>
