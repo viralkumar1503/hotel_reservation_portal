@@ -36,7 +36,7 @@ class DashboardController extends Controller
             'openEnquiries' => (clone $enquiriesQuery)->openPipeline()->count(),
             'revenueYtd' => (clone $confirmedQuery)
                 ->whereYear('check_in', now()->year)
-                ->sum('grand_total'),
+                ->sum('total_revenue'),
         ];
 
         $upcomingArrivals = Enquiry::query()

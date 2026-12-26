@@ -147,14 +147,14 @@ class ReportController extends Controller
 
         $results = match ($validated['report']) {
             'bookings_by_hotel' => (clone $query)
-                ->select('hotel_id', DB::raw('COUNT(*) as bookings'), DB::raw('SUM(grand_total) as revenue'))
+                ->select('hotel_id', DB::raw('COUNT(*) as bookings'), DB::raw('SUM(total_revenue) as revenue'))
                 ->groupBy('hotel_id')
                 ->get(),
             'arrivals_summary' => (clone $query)
                 ->orderBy('check_in')
                 ->get(),
             'revenue_by_agency' => (clone $query)
-                ->select('travel_agency_id', DB::raw('COUNT(*) as bookings'), DB::raw('SUM(grand_total) as revenue'))
+                ->select('travel_agency_id', DB::raw('COUNT(*) as bookings'), DB::raw('SUM(total_revenue) as revenue'))
                 ->groupBy('travel_agency_id')
                 ->get(),
         };

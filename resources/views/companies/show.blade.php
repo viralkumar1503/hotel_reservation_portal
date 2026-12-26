@@ -156,18 +156,20 @@
             <th>Group</th>
             <th>Hotel</th>
             <th>Arrival</th>
-            <th>Grand total</th>
+            <th>Total revenue</th>
             <th>Status</th>
           </tr>
         </thead>
         <tbody>
+          {{-- Amounts only for hotels this user is assigned to --}}
+          @php $amountHotelIds = \App\Support\HotelAccess::assignedHotelIds(); @endphp
           @forelse ($confirmedBookings as $booking)
             <tr>
               <td class="fw-semibold"><a href="{{ route('enquiries.show', $booking) }}">{{ $booking->ref ?: '—' }}</a></td>
               <td>{{ $booking->group_name }}</td>
               <td>{{ $booking->hotel?->code ?? '—' }}</td>
               <td>{{ $booking->check_in?->format('d M Y') ?? '—' }}</td>
-              <td>£{{ number_format((float) ($booking->grand_total ?? 0), 2) }}</td>
+              <td>{{ in_array((int) $booking->hotel_id, $amountHotelIds, true) ? '£'.number_format((float) ($booking->total_revenue ?? 0), 2) : '—' }}</td>
               <td><x-badge-status :status="$booking->status" /></td>
             </tr>
           @empty

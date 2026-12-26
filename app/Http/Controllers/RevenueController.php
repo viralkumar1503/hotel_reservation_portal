@@ -23,9 +23,9 @@ class RevenueController extends Controller
             ->whereYear('check_in', $year)
             ->select(
                 DB::raw('MONTH(check_in) as month'),
-                DB::raw('SUM(grand_total) as total_revenue'),
-                DB::raw('SUM(COALESCE(service_total, 0)) as bb_revenue'),
-                DB::raw('SUM(COALESCE(total_tax, 0)) as dinner_revenue'),
+                DB::raw('SUM(total_revenue) as total_revenue'),
+                DB::raw('SUM(COALESCE(bb_revenue, 0)) as bb_revenue'),
+                DB::raw('SUM(COALESCE(dinner_revenue, 0)) as dinner_revenue'),
                 DB::raw('SUM(COALESCE(nights, 0) * COALESCE(rooms_per_night, 0)) as room_nights'),
             )
             ->groupBy(DB::raw('MONTH(check_in)'))
@@ -51,7 +51,7 @@ class RevenueController extends Controller
             ->accessibleBy()
             ->groupBookings()
             ->whereYear('check_in', $year)
-            ->sum('grand_total');
+            ->sum('total_revenue');
 
         return view('revenue.index', compact('monthlyRevenue', 'snapshots', 'year', 'yearTotal'));
     }

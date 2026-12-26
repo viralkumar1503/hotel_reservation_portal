@@ -187,7 +187,7 @@
             <th>Ref</th>
             <th>Group</th>
             <th>Arrival</th>
-            <th class="text-end">Grand total</th>
+            <th class="text-end">Total revenue</th>
             <th>Status</th>
             <th class="text-end">Actions</th>
           </tr>
@@ -200,7 +200,7 @@
               </td>
               <td>{{ $booking->group_name }}</td>
               <td>{{ $booking->check_in?->format('d M Y') ?? '—' }}</td>
-              <td class="text-end">£{{ number_format((float) ($booking->grand_total ?? 0), 2) }}</td>
+              <td class="text-end">£{{ number_format((float) ($booking->total_revenue ?? 0), 2) }}</td>
               <td><x-badge-status :status="$booking->status" /></td>
               <td class="text-end">
                 @can('view', $booking)
