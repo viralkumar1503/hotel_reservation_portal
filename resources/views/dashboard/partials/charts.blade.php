@@ -48,7 +48,7 @@
                     <span>{{ $month['name'] }}, {{ $summary }}</span>
                   </span>
                 </span>
-                <span class="col-chart-label"><b>{{ $month['short'] }}</b><small>{{ $month['year'] }}</small></span>
+                <span class="col-chart-label"><b>{{ $month['short'][0] }}<span>{{ substr($month['short'], 1) }}</span></b><small>{{ $month['year'] }}</small></span>
               </{{ $canBookings ? 'a' : 'div' }}>
             @endforeach
           </div>
