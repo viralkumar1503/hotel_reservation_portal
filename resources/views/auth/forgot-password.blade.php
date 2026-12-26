@@ -3,15 +3,14 @@
 @section('title', 'Forgot Password')
 
 @section('content')
-  <div class="login-page">
-    <div class="login-card">
-      <div class="login-brand">
-        <div class="login-brand-icon">
-          <i class="bi bi-key"></i>
-        </div>
-        <h1>Reset Password</h1>
-        <p>Enter your registered email address</p>
-      </div>
+  <div class="auth">
+    @include('auth.partials.scene')
+
+    <main class="auth-panel">
+      <div class="auth-form">
+        <img src="{{ asset('assets/image/logo.png') }}" alt="Axcel Group" class="auth-logo" width="196" height="194">
+        <h2>Reset password</h2>
+        <p class="auth-lead">Enter your registered email address.</p>
 
       <form method="POST" action="{{ route('password.email') }}" class="login-form">
         @csrf
@@ -41,6 +40,7 @@
           <a href="{{ route('login') }}" class="small">Back to Sign In</a>
         </div>
       </form>
-    </div>
+      </div>
+    </main>
   </div>
 @endsection

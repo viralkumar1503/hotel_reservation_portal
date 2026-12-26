@@ -4,8 +4,8 @@
   #hgbmsPageLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
   #hgbmsPageLoader .hgbms-loader-card{display:flex;flex-direction:column;align-items:center;gap:.85rem;padding:1.25rem 1.5rem;border-radius:1rem;background:#fff;border:1px solid #e3e8f1;box-shadow:0 16px 40px rgba(2,34,90,.12);min-width:180px}
   #hgbmsPageLoader .hgbms-loader-ring{width:42px;height:42px;border-radius:50%;border:3px solid #d5deeb;border-top-color:#02225a;animation:hgbmsLoaderSpin .75s linear infinite}
-  #hgbmsPageLoader .hgbms-loader-text{font-family:Inter,system-ui,sans-serif;font-size:.875rem;font-weight:600;color:#02225a;letter-spacing:.01em}
-  #hgbmsPageLoader .hgbms-loader-sub{font-family:Inter,system-ui,sans-serif;font-size:.75rem;color:#6b7280}
+  #hgbmsPageLoader .hgbms-loader-text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:.875rem;font-weight:600;color:#02225a;letter-spacing:.01em}
+  #hgbmsPageLoader .hgbms-loader-sub{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:.75rem;color:#6b7280}
   [data-theme="dark"] #hgbmsPageLoader{background:rgba(8,17,30,.88)}
   [data-theme="dark"] #hgbmsPageLoader .hgbms-loader-card{background:#101b2e;border-color:#2a3a52;box-shadow:0 16px 40px rgba(0,0,0,.45)}
   [data-theme="dark"] #hgbmsPageLoader .hgbms-loader-text{color:#e8eef8}

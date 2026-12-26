@@ -175,3 +175,31 @@ CREATE TABLE IF NOT EXISTS enquiry_contract_photos (
   CONSTRAINT enquiry_contract_photos_uploaded_by_foreign
     FOREIGN KEY (uploaded_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Staff chat (two new tables, nothing existing is changed; safe to run twice)
+-- Use this on a server where php artisan migrate cannot be run.
+
+CREATE TABLE IF NOT EXISTS `chat_messages` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `channel` VARCHAR(64) NOT NULL,
+  `user_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `body` TEXT NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `chat_messages_user_id_index` (`user_id`),
+  KEY `chat_messages_channel_id_index` (`channel`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chat_reads` (
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `channel` VARCHAR(64) NOT NULL,
+  `last_read_id` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`user_id`, `channel`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `migrations` (`migration`, `batch`)
+SELECT '2026_12_26_100000_create_chat_tables', COALESCE(MAX(`batch`), 0) + 1
+FROM `migrations`
+HAVING SUM(`migration` = '2026_12_26_100000_create_chat_tables') IS NULL
+    OR SUM(`migration` = '2026_12_26_100000_create_chat_tables') = 0;

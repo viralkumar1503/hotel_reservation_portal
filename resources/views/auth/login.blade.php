@@ -4,13 +4,14 @@
 @section('meta_description', 'Hotel Group Booking Management System — Secure Login')
 
 @section('content')
-  <div class="login-page">
-    <div class="login-card">
-      <div class="login-brand">
-        <img src="{{ asset('assets/image/logo.png') }}" alt="Axcel Group" class="login-brand-logo">
-        <!-- <h1>Hotel Group Booking</h1>
-        <p>Management System &mdash; United Kingdom</p> -->
-      </div>
+  <div class="auth">
+    @include('auth.partials.scene')
+
+    <main class="auth-panel">
+      <div class="auth-form">
+        <img src="{{ asset('assets/image/logo.png') }}" alt="Axcel Group" class="auth-logo" width="196" height="194">
+        <h2>Sign in</h2>
+        <p class="auth-lead">Use your work email address to continue.</p>
 
       <form method="POST" action="{{ route('login') }}" id="loginForm" class="login-form needs-validation" novalidate data-laravel-auth>
         @csrf
@@ -74,6 +75,7 @@
           <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
         </button>
       </form>
-    </div>
+      </div>
+    </main>
   </div>
 @endsection

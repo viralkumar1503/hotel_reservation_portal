@@ -59,8 +59,9 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-body">
-      <div class="row g-2 text-center small fw-semibold text-secondary mb-2">
+    <div class="card-body cal-scroll">
+     <div class="cal-month">
+      <div class="row g-2 text-center small fw-semibold text-secondary mb-2 cal-head">
         <div class="col">Mon</div><div class="col">Tue</div><div class="col">Wed</div><div class="col">Thu</div><div class="col">Fri</div><div class="col">Sat</div><div class="col">Sun</div>
       </div>
       <div class="row g-2">
@@ -73,21 +74,26 @@
             $dayBookings = $byDate[$dateKey] ?? [];
           @endphp
           <div class="col">
-            <div class="border rounded p-2 h-100" style="min-height: 90px;">
-              <div class="fw-semibold mb-1">{{ $day }}</div>
+            <div class="cal-cell{{ $dateKey === now()->toDateString() ? ' is-today' : '' }}">
+              <div class="mb-1"><span class="cal-num">{{ $day }}</span></div>
               @foreach (array_slice($dayBookings, 0, 3) as $bk)
-                <div class="small text-truncate"><a href="{{ route('enquiries.show', $bk) }}">{{ $bk->ref ?: $bk->group_name }}</a></div>
+                <div class="small"><a class="cal-event" title="{{ $bk->group_name }}" href="{{ route('enquiries.show', $bk) }}">{{ $bk->ref ?: $bk->group_name }}</a></div>
               @endforeach
               @if (count($dayBookings) > 3)
                 <div class="small text-secondary">+{{ count($dayBookings) - 3 }} more</div>
               @endif
             </div>
           </div>
-          @if (($startDow + $day - 1) % 7 === 0)
+          @if (($startDow + $day - 1) % 7 === 0 && $day < $daysInMonth)
             </div><div class="row g-2 mt-0">
           @endif
         @endfor
+        {{-- Pad the last week so its days keep the same width as the rest --}}
+        @for ($i = ($startDow + $daysInMonth - 1) % 7; $i > 0 && $i < 7; $i++)
+          <div class="col"></div>
+        @endfor
       </div>
+     </div>
     </div>
   </div>
 

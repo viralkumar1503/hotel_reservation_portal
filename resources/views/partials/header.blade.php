@@ -3,6 +3,8 @@
     <i class="bi bi-list"></i>
   </button>
 
+  <div class="header-date">{{ now()->format('l, j F Y') }}</div>
+
   <div class="header-spacer flex-grow-1"></div>
 
   <div class="header-actions">
@@ -53,6 +55,13 @@
           @endif
         </ul>
       </div>
+    @endif
+
+    @if (! empty($currentHotel) || auth()->user()?->hasRole('Administrator'))
+      <button class="header-action-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#chatPanel" aria-controls="chatPanel" aria-label="Open team chat" title="Team chat">
+        <i class="bi bi-chat-dots"></i>
+        <span class="chat-badge" id="chatBadge" hidden></span>
+      </button>
     @endif
 
     {{--

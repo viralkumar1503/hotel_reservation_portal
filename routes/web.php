@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CancelledBookingController;
 use App\Http\Controllers\CancelledInquiryController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CompanyContractController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
@@ -26,6 +27,8 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StatusMasterController;
 use App\Http\Controllers\TravelAgencyController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\KeepSessionUntouched;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -165,4 +168,12 @@ Route::middleware('auth')->group(function () {
     Route::any('settings/{any?}', fn () => redirect()->route('dashboard'))
         ->where('any', '.*')
         ->name('settings.hidden');
+});
+
+// Staff chat. Authenticate is named directly because 'auth' resolves to the
+// middleware group in bootstrap/app.php, which does not check for a login.
+Route::middleware([KeepSessionUntouched::class, Authenticate::class, 'auth'])->prefix('chat')->name('chat.')->group(function () {
+    Route::get('/', [ChatController::class, 'index'])->name('index');
+    Route::get('/messages', [ChatController::class, 'messages'])->name('messages');
+    Route::post('/messages', [ChatController::class, 'store'])->middleware('throttle:60,1')->name('store');
 });
